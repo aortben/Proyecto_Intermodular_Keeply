@@ -218,10 +218,16 @@ export class NavbarComponent implements AfterViewInit, OnInit {
      * Cierra sesión y redirige a la pantalla de inicio.
      */
     logout(): void {
-        this.authService.logout();
-        this.menuAbierto = null;
-        this.menuMobilAbierto = false;
-        this.router.navigate(['/']);
+        const confirmMsg = this.translate.instant('NAVBAR.LOGOUT_CONFIRM') !== 'NAVBAR.LOGOUT_CONFIRM' 
+            ? this.translate.instant('NAVBAR.LOGOUT_CONFIRM') 
+            : '¿Está seguro de que desea cerrar sesión?';
+            
+        if (window.confirm(confirmMsg)) {
+            this.authService.logout();
+            this.menuAbierto = null;
+            this.menuMobilAbierto = false;
+            this.router.navigate(['/']);
+        }
     }
 
     /**

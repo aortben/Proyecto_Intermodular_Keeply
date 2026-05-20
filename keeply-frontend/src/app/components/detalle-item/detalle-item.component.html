@@ -12,7 +12,7 @@
                 <h1 class="obra-titulo">{{ item.obra.titulo }}</h1>
                 <div class="obra-meta">
                     <span class="badge badge-tipo">{{ item.obra.tipoObra }}</span>
-                    <span class="badge badge-estado" [ngClass]="item.estado">{{ getEstadoLabel(item.estado) }}</span>
+                    <span class="badge badge-estado" [ngClass]="item.estado">{{ 'STATES.' + item.estado | translate }}</span>
                     <span class="valoracion" *ngIf="item.valoracionPersonal">
                         {{ item.valoracionPersonal }} / 10
                     </span>
@@ -44,7 +44,7 @@
                 <div class="edit-field">
                     <label class="edit-label">{{ 'DETAIL.STATUS' | translate }}</label>
                     <select [(ngModel)]="estadoEditado" class="edit-select">
-                        <option *ngFor="let e of estados" [ngValue]="e.valor">{{ e.label }}</option>
+                        <option *ngFor="let estado of estados" [value]="estado">{{ 'STATES.' + estado | translate }}</option>
                     </select>
                 </div>
 

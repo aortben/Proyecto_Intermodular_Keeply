@@ -40,12 +40,8 @@ export class DetalleItemComponent implements OnInit {
     guardandoPropiedades = false;
     mensajeExito = '';
 
-    estados: { valor: EstadoItem; label: string }[] = [
-        { valor: 'Pendiente', label: 'Pendiente' },
-        { valor: 'En_Progreso', label: 'En progreso' },
-        { valor: 'Completado', label: 'Completado' },
-        { valor: 'Abandonado', label: 'Abandonado' }
-    ];
+    // Opciones para el select de estado
+    estados: EstadoItem[] = ['Pendiente', 'En_Progreso', 'Completado', 'Abandonado'];
 
     // Estado del editor de notas
     editorAbierto = false;
@@ -343,10 +339,7 @@ export class DetalleItemComponent implements OnInit {
         }
     }
 
-    getEstadoLabel(estado: string): string {
-        const found = this.estados.find(e => e.valor === estado);
-        return found ? found.label : estado;
-    }
+
 
     private limpiarEditor(): void {
         this.nuevoTexto = '';

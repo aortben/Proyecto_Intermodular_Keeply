@@ -171,9 +171,7 @@
     flex: 1;
 }
 
-.card-info .btn {
-    margin-top: auto;
-}
+
 
 .card-info h3 {
     font-family: 'Inter', system-ui, sans-serif;
@@ -213,7 +211,7 @@
 
 .card-info .btn {
     width: 100%;
-    margin-top: 0.5rem;
+    margin-top: auto;
     padding: 10px;
     font-size: 0.85rem;
 }

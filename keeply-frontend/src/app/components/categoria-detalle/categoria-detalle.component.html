@@ -79,7 +79,7 @@
                     <img [src]="item.imagenUrl" [alt]="item.titulo" class="item-image">
                 </div>
                 <h3 class="item-name">{{ item.titulo }}</h3>
-                <span class="item-estado badge-estado" [ngClass]="item.estado">{{ item.estado }}</span>
+                <span class="item-estado badge-estado" [ngClass]="item.estado">{{ 'STATES.' + item.estado | translate }}</span>
             </article>
         </section>
 

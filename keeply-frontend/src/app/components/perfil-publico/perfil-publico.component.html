@@ -63,8 +63,8 @@
                     <div class="card-info">
                         <h3>{{ item.obra.titulo }}</h3>
                         <p class="tipo-badge">{{ item.obra.tipoObra }}</p>
-                        <p class="estado-badge" [ngClass]="item.estado.toLowerCase().replace(' ', '-')">
-                            {{ item.estado }}
+                        <p class="estado-badge" [ngClass]="item.estado.toLowerCase().replace('_', '-')">
+                            {{ 'STATES.' + item.estado | translate }}
                         </p>
                     </div>
                 </div>

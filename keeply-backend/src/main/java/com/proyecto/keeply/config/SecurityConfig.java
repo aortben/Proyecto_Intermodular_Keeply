@@ -54,6 +54,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/busqueda/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/obras/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/archivos/**").permitAll() // Ver imágenes subidas
+                        .requestMatchers(HttpMethod.POST, "/api/archivos/upload/avatar").permitAll() // Subir avatar en registro
                         .requestMatchers("/error").permitAll()
                         // Recursos estáticos del frontend empaquetado (Angular)
                         .requestMatchers("/", "/index.html", "/favicon.ico", "/*.js", "/*.css").permitAll()

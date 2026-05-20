@@ -46,6 +46,10 @@ public class ItemUsuario {
     @Column(name = "fecha_adicion", updatable = false)
     private LocalDateTime fechaAdicion;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @OneToMany(mappedBy = "itemUsuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    private java.util.List<Nota> notas = new java.util.ArrayList<>();
+
     /**
      * Ciclo de vida JPA: Fija la fecha exacta en la que el usuario lo añade a su lista
      */
