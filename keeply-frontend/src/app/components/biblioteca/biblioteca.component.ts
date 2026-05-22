@@ -44,25 +44,21 @@ export class BibliotecaComponent implements OnInit {
         if (currentUser) {
             this.usuario.nombre = currentUser.nombreUsuario;
             this.usuario.avatarUrl = currentUser.avatarUrl || '';
-            this.loadCustomBanners(currentUser.idUsuario);
+            this.loadCustomBanners(currentUser);
         }
     }
 
-    private loadCustomBanners(userId: number): void {
-        this.usuarioService.getById(userId).subscribe({
-            next: (user: any) => {
-                if (user.customBanners) {
-                    try {
-                        const banners = JSON.parse(user.customBanners);
-                        this.categorias.forEach(cat => {
-                            if (banners[cat.slug]) {
-                                cat.imagen = this.archivoService.getFullUrl(banners[cat.slug]);
-                            }
-                        });
-                    } catch (e) { /* ignore parse errors */ }
-                }
-            }
-        });
+    private loadCustomBanners(currentUser: any): void {
+        if (currentUser && currentUser.customBanners) {
+            try {
+                const banners = JSON.parse(currentUser.customBanners);
+                this.categorias.forEach(cat => {
+                    if (banners[cat.slug]) {
+                        cat.imagen = this.archivoService.getFullUrl(banners[cat.slug]);
+                    }
+                });
+            } catch (e) { /* ignore parse errors */ }
+        }
     }
 
 

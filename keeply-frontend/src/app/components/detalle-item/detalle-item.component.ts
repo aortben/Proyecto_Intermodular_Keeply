@@ -334,8 +334,28 @@ export class DetalleItemComponent implements OnInit {
     }
 
     volver(): void {
-        if (this.isPropietario) {
-            this.router.navigate(['/biblioteca']);
+        if (this.isPropietario && this.item) {
+            let ruta = '/biblioteca';
+            switch (this.item.obra.tipoObra) {
+                case 'ANIME':
+                case 'MANGA':
+                    ruta = '/biblioteca/anime-manga';
+                    break;
+                case 'LIBRO':
+                case 'COMIC':
+                    ruta = '/biblioteca/libros';
+                    break;
+                case 'SERIE':
+                    ruta = '/biblioteca/series';
+                    break;
+                case 'PELICULA':
+                    ruta = '/biblioteca/peliculas';
+                    break;
+                case 'VIDEOJUEGO':
+                    ruta = '/biblioteca/videojuegos';
+                    break;
+            }
+            this.router.navigate([ruta]);
         } else if (this.item && this.item.usuario) {
             this.router.navigate(['/usuario', this.item.usuario.nombreUsuario]);
         } else {
