@@ -13,7 +13,7 @@
                 <div class="card-image-container">
                     <img *ngIf="cat.imagen" [src]="cat.imagen" [alt]="cat.nombre" class="category-image">
                 </div>
-                <h3 class="category-name">{{ cat.nombre }}</h3>
+                <h3 class="category-name">{{ cat.nombre | translate }}</h3>
             </article>
 
         </section>

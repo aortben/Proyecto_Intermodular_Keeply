@@ -27,11 +27,11 @@ export class BibliotecaComponent implements OnInit {
     };
 
     categorias = [
-        { nombre: 'Anime y Manga', slug: 'anime-manga', imagen: 'assets/images/cat-anime.jpg',    defaultImagen: 'assets/images/cat-anime.jpg',    ruta: '/biblioteca/anime-manga' },
-        { nombre: 'Libros',        slug: 'libros',      imagen: 'assets/images/cat-libros.jpg',   defaultImagen: 'assets/images/cat-libros.jpg',   ruta: '/biblioteca/libros' },
-        { nombre: 'Series',        slug: 'series',      imagen: 'assets/images/cat-series.jpg',   defaultImagen: 'assets/images/cat-series.jpg',   ruta: '/biblioteca/series' },
-        { nombre: 'Películas',     slug: 'peliculas',   imagen: 'assets/images/cat-peliculas.jpg', defaultImagen: 'assets/images/cat-peliculas.jpg', ruta: '/biblioteca/peliculas' },
-        { nombre: 'Videojuegos',   slug: 'videojuegos', imagen: 'assets/images/cat-juegos.jpg',   defaultImagen: 'assets/images/cat-juegos.jpg',   ruta: '/biblioteca/videojuegos' }
+        { nombre: 'CATEGORY_NAMES.ANIME_MANGA', slug: 'anime-manga', imagen: 'assets/images/cat-anime.jpg',    defaultImagen: 'assets/images/cat-anime.jpg',    ruta: '/biblioteca/anime-manga' },
+        { nombre: 'CATEGORY_NAMES.BOOKS',        slug: 'libros',      imagen: 'assets/images/cat-libros.jpg',   defaultImagen: 'assets/images/cat-libros.jpg',   ruta: '/biblioteca/libros' },
+        { nombre: 'CATEGORY_NAMES.SERIES',        slug: 'series',      imagen: 'assets/images/cat-series.jpg',   defaultImagen: 'assets/images/cat-series.jpg',   ruta: '/biblioteca/series' },
+        { nombre: 'CATEGORY_NAMES.MOVIES',     slug: 'peliculas',   imagen: 'assets/images/cat-peliculas.jpg', defaultImagen: 'assets/images/cat-peliculas.jpg', ruta: '/biblioteca/peliculas' },
+        { nombre: 'CATEGORY_NAMES.GAMES',   slug: 'videojuegos', imagen: 'assets/images/cat-juegos.jpg',   defaultImagen: 'assets/images/cat-juegos.jpg',   ruta: '/biblioteca/videojuegos' }
     ];
 
     ngOnInit(): void {

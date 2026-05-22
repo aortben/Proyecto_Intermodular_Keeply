@@ -10,7 +10,7 @@
         <div class="busqueda-form">
             <input type="text" [(ngModel)]="query" [placeholder]="'SEARCH.PLACEHOLDER' | translate" (keyup.enter)="buscar()">
             <select [(ngModel)]="tipoSeleccionado">
-                <option *ngFor="let tipo of tipos" [value]="tipo.valor">{{ tipo.label }}</option>
+                <option *ngFor="let tipo of tipos" [value]="tipo.valor">{{ 'SEARCH_TYPES.' + tipo.valor | translate }}</option>
             </select>
             <button class="btn btn-primary" (click)="buscar()" [disabled]="cargando">
                 {{ cargando ? ('SEARCH.SEARCHING' | translate) : ('SEARCH.SEARCH_BTN' | translate) }}
@@ -27,7 +27,7 @@
                 </div>
                 <div class="card-info">
                     <h3>{{ resultado.titulo }}</h3>
-                    <p class="tipo-badge">{{ resultado.tipoObra }}</p>
+                    <p class="tipo-badge">{{ 'SEARCH_TYPES.' + resultado.tipoObra | translate }}</p>
                     <p class="fecha" *ngIf="resultado.fechaLanzamiento">{{ resultado.fechaLanzamiento }}</p>
                     <p class="descripcion" *ngIf="resultado.descripcion">{{ resultado.descripcion | slice:0:120 }}...</p>
 

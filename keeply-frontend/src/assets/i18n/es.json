@@ -24,7 +24,8 @@
     "SIGN_IN": "Inicia sesión",
     "OR": "o",
     "THEME_LIGHT": "Cambiar a modo claro",
-    "THEME_DARK": "Cambiar a modo oscuro"
+    "THEME_DARK": "Cambiar a modo oscuro",
+    "COMMUNITY": "Comunidad"
   },
   "HOME": {
     "SLOGAN_1": "Todo lo que ves, lees o juegas.",
@@ -44,6 +45,19 @@
     "ADDING": "Añadiendo...",
     "ALREADY_IN_LIBRARY": "Ya en tu biblioteca",
     "NO_IMAGE": "Sin imagen"
+  },
+  "SEARCH_TYPES": {
+    "PELICULA": "Películas",
+    "SERIE": "Series",
+    "ANIME": "Anime",
+    "MANGA": "Manga",
+    "VIDEOJUEGO": "Videojuegos",
+    "LIBRO": "Libros"
+  },
+  "ATTACHMENT_TYPES": {
+    "IMAGEN": "Imagen",
+    "VIDEO": "Vídeo",
+    "AUDIO": "Audio"
   },
   "CATEGORY": {
     "BACK_MENU": "Volver al menú",

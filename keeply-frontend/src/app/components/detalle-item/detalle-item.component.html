@@ -11,7 +11,7 @@
             <div class="obra-info">
                 <h1 class="obra-titulo">{{ item.obra.titulo }}</h1>
                 <div class="obra-meta">
-                    <span class="badge badge-tipo">{{ item.obra.tipoObra }}</span>
+                    <span class="badge badge-tipo">{{ 'SEARCH_TYPES.' + item.obra.tipoObra | translate }}</span>
                     <span class="badge badge-estado" [ngClass]="item.estado">{{ 'STATES.' + item.estado | translate }}</span>
                     <span class="valoracion" *ngIf="item.valoracionPersonal">
                         {{ item.valoracionPersonal }} / 10
@@ -83,7 +83,7 @@
             <!-- Añadir adjuntos por URL -->
             <div class="adjuntos-form">
                 <select [(ngModel)]="nuevoTipoAdjunto" class="adjunto-select">
-                    <option *ngFor="let tipo of tiposAdjunto" [value]="tipo">{{ tipo }}</option>
+                    <option *ngFor="let tipo of tiposAdjunto" [value]="tipo">{{ 'ATTACHMENT_TYPES.' + tipo | translate }}</option>
                 </select>
                 <input type="text" [(ngModel)]="nuevaUrlAdjunto" [placeholder]="'DETAIL.URL_PLACEHOLDER' | translate"
                     class="adjunto-input">
@@ -142,7 +142,7 @@
                     <!-- Añadir adjuntos por URL (Modo Edición) -->
                     <div class="adjuntos-form">
                         <select [(ngModel)]="nuevoTipoAdjuntoEditando" class="adjunto-select">
-                            <option *ngFor="let tipo of tiposAdjunto" [value]="tipo">{{ tipo }}</option>
+                            <option *ngFor="let tipo of tiposAdjunto" [value]="tipo">{{ 'ATTACHMENT_TYPES.' + tipo | translate }}</option>
                         </select>
                         <input type="text" [(ngModel)]="nuevaUrlAdjuntoEditando" [placeholder]="'DETAIL.URL_PLACEHOLDER' | translate"
                             class="adjunto-input">
