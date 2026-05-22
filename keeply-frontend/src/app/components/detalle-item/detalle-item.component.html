@@ -175,8 +175,8 @@
                     </div>
                 </div>
 
-                <!-- Galeria de adjuntos -->
-                <div class="nota-adjuntos" *ngIf="nota.adjuntos && nota.adjuntos.length > 0">
+                <!-- Galeria de adjuntos (oculta mientras se edita) -->
+                <div class="nota-adjuntos" *ngIf="nota.adjuntos && nota.adjuntos.length > 0 && editandoNotaId !== nota.idNota">
                     <ng-container *ngFor="let adj of nota.adjuntos">
                         <img *ngIf="adj.tipoAdjunto === 'IMAGEN'" [src]="adj.urlArchivo" [alt]="'DETAIL.IMAGE_ALT' | translate" class="adjunto-imagen">
                         

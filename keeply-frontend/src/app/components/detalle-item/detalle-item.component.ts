@@ -217,7 +217,11 @@ export class DetalleItemComponent implements OnInit {
     iniciarEdicionNota(nota: Nota): void {
         this.editandoNotaId = nota.idNota!;
         this.textoEditandoNota = nota.textoNota || '';
-        this.adjuntosEditando = nota.adjuntos ? nota.adjuntos.map(a => ({ ...a })) : [];
+        // Copiamos SOLO los campos que necesita el DTO, descartando idAdjunto y fechaCreacion
+        // para evitar conflictos al recrear la nota en el backend
+        this.adjuntosEditando = nota.adjuntos
+            ? nota.adjuntos.map(a => ({ tipoAdjunto: a.tipoAdjunto, urlArchivo: a.urlArchivo }))
+            : [];
         this.nuevaUrlAdjuntoEditando = '';
         this.nuevoTipoAdjuntoEditando = 'IMAGEN';
     }
