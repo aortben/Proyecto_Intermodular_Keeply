@@ -63,8 +63,12 @@ public class GoogleAuthService {
             
             // Si el avatar en Google ha cambiado, lo actualizamos en nuestra base de datos
             if (avatarUrl != null && !avatarUrl.equals(usuario.getAvatarUrl())) {
-                usuario.setAvatarUrl(avatarUrl);
-                usuario = usuarioRepository.save(usuario);
+                // Solo sobreescribimos si el usuario no tiene un avatar personalizado.
+                // Los avatares de Google empiezan por "http". Los personalizados empiezan por "/api/" o "preset:"
+                if (usuario.getAvatarUrl() == null || usuario.getAvatarUrl().startsWith("http")) {
+                    usuario.setAvatarUrl(avatarUrl);
+                    usuario = usuarioRepository.save(usuario);
+                }
             }
         } else {
             // 3. Si el usuario no existe, lo creamos automáticamente (Registro automático vía Google)

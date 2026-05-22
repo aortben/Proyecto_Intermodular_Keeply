@@ -1,4 +1,4 @@
-export type TipoAdjunto = 'IMAGEN' | 'VIDEO' | 'AUDIO' | 'ENLACE';
+export type TipoAdjunto = 'IMAGEN' | 'VIDEO' | 'AUDIO';
 
 export interface Adjunto {
     idAdjunto?: number;

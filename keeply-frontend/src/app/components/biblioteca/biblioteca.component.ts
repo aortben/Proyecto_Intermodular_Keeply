@@ -65,15 +65,7 @@ export class BibliotecaComponent implements OnInit {
         });
     }
 
-    onImageError(categoria: any): void {
-        // Si el banner personalizado está roto (ej: fichero borrado del servidor),
-        // volvemos a la imagen original de la categoría en lugar de un genérico.
-        if (categoria.imagen !== categoria.defaultImagen) {
-            categoria.imagen = categoria.defaultImagen;
-        }
-        // Si la propia imagen original también fallara (caso muy improbable), no hacemos nada
-        // para evitar un bucle infinito de errores.
-    }
+
 
 }
 

@@ -59,7 +59,7 @@ export class DetalleItemComponent implements OnInit {
     nuevaUrlAdjuntoEditando = '';
     nuevoTipoAdjuntoEditando: TipoAdjunto = 'IMAGEN';
     
-    tiposAdjunto: TipoAdjunto[] = ['IMAGEN', 'VIDEO', 'AUDIO', 'ENLACE'];
+    tiposAdjunto: TipoAdjunto[] = ['IMAGEN', 'VIDEO', 'AUDIO'];
 
     ngOnInit(): void {
         const id = Number(this.route.snapshot.paramMap.get('id'));
