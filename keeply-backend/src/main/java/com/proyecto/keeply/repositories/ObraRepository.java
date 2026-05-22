@@ -4,6 +4,7 @@ import com.proyecto.keeply.entities.Obra;
 import com.proyecto.keeply.entities.TipoObra;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Repositorio de Spring Data JPA para el catálogo de Obras.
@@ -22,4 +23,9 @@ public interface ObraRepository extends JpaRepository<Obra, Integer> {
      * Útil para buscadores internos.
      */
     List<Obra> findByTituloContainingIgnoreCase(String titulo);
+
+    /**
+     * Busca una obra por su ID externo (TMDB, RAWG, etc) para evitar duplicados.
+     */
+    java.util.Optional<Obra> findByIdExternoApi(String idExternoApi);
 }

@@ -83,4 +83,11 @@ public class ObraService {
     public boolean existsById(Integer id) {
         return obraRepository.existsById(id);
     }
+
+    /**
+     * Busca una obra por su ID externo para evitar duplicados.
+     */
+    public Optional<Obra> findByIdExternoApi(String idExternoApi) {
+        return obraRepository.findByIdExternoApi(idExternoApi);
+    }
 }
