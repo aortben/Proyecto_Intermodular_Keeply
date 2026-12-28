@@ -9,24 +9,12 @@ export class UsuarioService {
     private http = inject(HttpClient);
     private apiUrl = `${environment.apiUrl}/api/usuarios`;
 
-    getAll(): Observable<Usuario[]> {
-        return this.http.get<Usuario[]>(this.apiUrl);
-    }
-
     getById(id: number): Observable<Usuario> {
         return this.http.get<Usuario>(`${this.apiUrl}/${id}`);
     }
 
     getByNombre(nombre: string): Observable<Usuario> {
         return this.http.get<Usuario>(`${this.apiUrl}/nombre/${nombre}`);
-    }
-
-    create(usuario: Usuario): Observable<Usuario> {
-        return this.http.post<Usuario>(this.apiUrl, usuario);
-    }
-
-    update(id: number, usuario: Usuario): Observable<Usuario> {
-        return this.http.put<Usuario>(`${this.apiUrl}/${id}`, usuario);
     }
 
     delete(id: number): Observable<void> {

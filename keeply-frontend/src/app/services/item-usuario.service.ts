@@ -9,10 +9,6 @@ export class ItemUsuarioService {
     private http = inject(HttpClient);
     private apiUrl = `${environment.apiUrl}/api/items`;
 
-    getAll(): Observable<ItemUsuario[]> {
-        return this.http.get<ItemUsuario[]>(this.apiUrl);
-    }
-
     getById(id: number): Observable<ItemUsuario> {
         return this.http.get<ItemUsuario>(`${this.apiUrl}/${id}`);
     }

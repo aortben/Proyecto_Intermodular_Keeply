@@ -50,7 +50,6 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Rutas públicas que no requieren estar logueado
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/usuarios").permitAll() // Registro de usuarios
                         .requestMatchers(HttpMethod.GET, "/api/busqueda/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/obras/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/archivos/**").permitAll() // Ver imágenes subidas

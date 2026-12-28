@@ -1,7 +1,10 @@
 package com.proyecto.keeply.controllers;
 
 import com.proyecto.keeply.dto.NotaRequestDTO;
+import com.proyecto.keeply.entities.ItemUsuario;
 import com.proyecto.keeply.entities.Nota;
+import com.proyecto.keeply.security.UsuarioActual;
+import com.proyecto.keeply.services.ItemUsuarioService;
 import com.proyecto.keeply.services.NotaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -9,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Controlador REST encargado de la gestión de Notas.
@@ -21,6 +25,8 @@ import java.util.List;
 public class NotaController {
 
     private final NotaService notaService;
+    private final ItemUsuarioService itemUsuarioService;
+    private final UsuarioActual usuarioActual;
 
     /**
      * Obtiene todas las notas asociadas a un elemento de la biblioteca,
@@ -55,6 +61,11 @@ public class NotaController {
      */
     @PostMapping
     public ResponseEntity<Nota> createNota(@RequestBody NotaRequestDTO dto) {
+        Optional<ItemUsuario> item = itemUsuarioService.findById(dto.getIdItemUsuario());
+        if (item.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        usuarioActual.exigirQueSea(item.get().getUsuario().getIdUsuario());
         Nota saved = notaService.crearDesdeDTO(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
@@ -68,9 +79,11 @@ public class NotaController {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteNota(@PathVariable Integer id) {
-        if (notaService.findById(id).isEmpty()) {
+        Optional<Nota> nota = notaService.findById(id);
+        if (nota.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
+        usuarioActual.exigirQueSea(nota.get().getItemUsuario().getUsuario().getIdUsuario());
         notaService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

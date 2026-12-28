@@ -68,37 +68,9 @@ public class ObraController {
                 return ResponseEntity.ok(existente.get());
             }
         }
+        obra.setIdObra(null);
         Obra saved = obraService.save(obra);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
-    /**
-     * Modifica de manera completa una obra existente en el sistema.
-     * @param id ID de la obra a editar.
-     * @param obra Objeto con los nuevos datos.
-     * @return 200 OK con la obra actualizada o 404 si el ID no corresponde.
-     */
-    @PutMapping("/{id}")
-    public ResponseEntity<Obra> updateObra(@PathVariable Integer id, @RequestBody Obra obra) {
-        if (!obraService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        obra.setIdObra(id);
-        return ResponseEntity.ok(obraService.save(obra));
-    }
-
-    /**
-     * Elimina una obra de la base de datos.
-     * ATENCIÓN: Si la obra está vinculada a bibliotecas de usuarios, 
-     * podría fallar por llaves foráneas dependiendo de la política en BD.
-     * @param id ID de la obra.
-     */
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteObra(@PathVariable Integer id) {
-        if (!obraService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        obraService.deleteById(id);
-        return ResponseEntity.noContent().build();
-    }
 }
