@@ -25,7 +25,8 @@ public interface ObraRepository extends JpaRepository<Obra, Integer> {
     List<Obra> findByTituloContainingIgnoreCase(String titulo);
 
     /**
-     * Busca una obra por su ID externo (TMDB, RAWG, etc) para evitar duplicados.
+     * Busca una obra por su ID externo y su tipo para evitar duplicados.
+     * El tipo es necesario porque cada API numera por su cuenta: la película 550 y el juego 550 son obras distintas.
      */
-    java.util.Optional<Obra> findByIdExternoApi(String idExternoApi);
+    java.util.Optional<Obra> findFirstByIdExternoApiAndTipoObra(String idExternoApi, TipoObra tipoObra);
 }

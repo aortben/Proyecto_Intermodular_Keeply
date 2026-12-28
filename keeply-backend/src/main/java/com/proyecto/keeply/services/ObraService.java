@@ -85,9 +85,9 @@ public class ObraService {
     }
 
     /**
-     * Busca una obra por su ID externo para evitar duplicados.
+     * Busca una obra por su ID externo y su tipo para evitar duplicados.
      */
-    public Optional<Obra> findByIdExternoApi(String idExternoApi) {
-        return obraRepository.findByIdExternoApi(idExternoApi);
+    public Optional<Obra> findByIdExternoApiAndTipo(String idExternoApi, TipoObra tipoObra) {
+        return obraRepository.findFirstByIdExternoApiAndTipoObra(idExternoApi, tipoObra);
     }
 }

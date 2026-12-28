@@ -62,7 +62,7 @@ public class ObraController {
     public ResponseEntity<Obra> createObra(@RequestBody Obra obra) {
         // Comprobar si ya existe para evitar duplicados en la base de datos (relación N:M real)
         if (obra.getIdExternoApi() != null && !obra.getIdExternoApi().isEmpty()) {
-            java.util.Optional<Obra> existente = obraService.findByIdExternoApi(obra.getIdExternoApi());
+            java.util.Optional<Obra> existente = obraService.findByIdExternoApiAndTipo(obra.getIdExternoApi(), obra.getTipoObra());
             if (existente.isPresent()) {
                 // Si ya existe, devolvemos la existente con estado 200 OK para reutilizarla
                 return ResponseEntity.ok(existente.get());

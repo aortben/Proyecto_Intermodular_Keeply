@@ -1,0 +1,73 @@
+package com.proyecto.keeply;
+
+import com.proyecto.keeply.entities.*;
+import com.proyecto.keeply.repositories.*;
+import com.proyecto.keeply.security.JwtService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.annotation.Transactional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+/**
+ * Comprueba que la biblioteca de cada usuario guarda los datos correctos.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Transactional
+class BibliotecaIntegrationTests {
+
+    @Autowired private MockMvc mvc;
+    @Autowired private JwtService jwtService;
+    @Autowired private UsuarioRepository usuarios;
+    @Autowired private ObraRepository obras;
+    @Autowired private ItemUsuarioRepository items;
+
+    private Usuario ana;
+    private Obra pelicula;
+
+    @BeforeEach
+    void datos() {
+        ana = usuarios.save(usuario("ana"));
+        pelicula = obras.save(Obra.builder().titulo("Fight Club").tipoObra(TipoObra.PELICULA).idExternoApi("550").build());
+    }
+
+    private Usuario usuario(String nombre) {
+        return Usuario.builder().nombreUsuario(nombre).email(nombre + "@example.com").contrasenaHash("x").build();
+    }
+
+    private MockHttpServletRequestBuilder comoAna(MockHttpServletRequestBuilder peticion) {
+        return peticion.header("Authorization", "Bearer " + jwtService.generateToken("ana"));
+    }
+
+    private MockHttpServletRequestBuilder json(MockHttpServletRequestBuilder peticion, String cuerpo) {
+        return comoAna(peticion).contentType(MediaType.APPLICATION_JSON).content(cuerpo);
+    }
+
+    private String item(String valoracion) {
+        return "{\"obra\":{\"idObra\":" + pelicula.getIdObra() + "},\"estado\":\"Completado\",\"valoracionPersonal\":"
+                + valoracion + "}";
+    }
+
+    @Test
+    void dosObrasDeDistintoTipoPuedenCompartirIdExterno() throws Exception {
+        mvc.perform(json(post("/api/obras"), "{\"titulo\":\"Un juego\",\"tipoObra\":\"VIDEOJUEGO\",\"idExternoApi\":\"550\"}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.titulo").value("Un juego"));
+    }
+
+    @Test
+    void laMismaObraSeReutiliza() throws Exception {
+        mvc.perform(json(post("/api/obras"), "{\"titulo\":\"Fight Club\",\"tipoObra\":\"PELICULA\",\"idExternoApi\":\"550\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.idObra").value(pelicula.getIdObra()));
+    }
+}

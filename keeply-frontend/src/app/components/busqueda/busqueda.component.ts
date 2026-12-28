@@ -31,7 +31,7 @@ export class BusquedaComponent implements OnInit {
     cargando = false;
     mensaje = '';
 
-    // Set de idExternoApi que el usuario ya tiene en su biblioteca
+    // Claves (ver clave()) de las obras que el usuario ya tiene en su biblioteca
     obrasEnBiblioteca = new Set<string>();
     // Set de ids que se están añadiendo (loading state)
     agregando = new Set<string>();
@@ -59,7 +59,7 @@ export class BusquedaComponent implements OnInit {
                 this.obrasEnBiblioteca.clear();
                 items.forEach(item => {
                     if (item.obra.idExternoApi) {
-                        this.obrasEnBiblioteca.add(item.obra.idExternoApi);
+                        this.obrasEnBiblioteca.add(this.clave(item.obra.tipoObra, item.obra.idExternoApi));
                     }
                 });
             }
@@ -88,14 +88,19 @@ export class BusquedaComponent implements OnInit {
         });
     }
 
+    /** El ID externo solo es único dentro de cada API, así que se combina con el tipo de obra */
+    private clave(tipo: TipoObra, idExterno: string): string {
+        return `${tipo}:${idExterno}`;
+    }
+
     /** Comprueba si una obra ya está en la biblioteca */
     estaEnBiblioteca(resultado: ResultadoBusqueda): boolean {
-        return this.obrasEnBiblioteca.has(resultado.idExterno);
+        return this.obrasEnBiblioteca.has(this.clave(resultado.tipoObra, resultado.idExterno));
     }
 
     /** Comprueba si una obra se está añadiendo */
     estaAgregando(resultado: ResultadoBusqueda): boolean {
-        return this.agregando.has(resultado.idExterno);
+        return this.agregando.has(this.clave(resultado.tipoObra, resultado.idExterno));
     }
 
     agregarABiblioteca(resultado: ResultadoBusqueda): void {
@@ -108,7 +113,7 @@ export class BusquedaComponent implements OnInit {
         // Evitar duplicados
         if (this.estaEnBiblioteca(resultado)) return;
 
-        this.agregando.add(resultado.idExterno);
+        this.agregando.add(this.clave(resultado.tipoObra, resultado.idExterno));
 
         // Sanitizar fecha: solo enviarla si tiene formato ISO válido (yyyy-MM-dd)
         let fecha: string | undefined = undefined;
@@ -146,19 +151,19 @@ export class BusquedaComponent implements OnInit {
 
                 this.itemUsuarioService.create(item).subscribe({
                     next: () => {
-                        this.obrasEnBiblioteca.add(resultado.idExterno);
-                        this.agregando.delete(resultado.idExterno);
+                        this.obrasEnBiblioteca.add(this.clave(resultado.tipoObra, resultado.idExterno));
+                        this.agregando.delete(this.clave(resultado.tipoObra, resultado.idExterno));
                         this.mensaje = `"${resultado.titulo}" añadido a tu biblioteca.`;
                     },
                     error: (err) => {
-                        this.agregando.delete(resultado.idExterno);
+                        this.agregando.delete(this.clave(resultado.tipoObra, resultado.idExterno));
                         this.mensaje = 'Error al vincular la obra al usuario.';
                         console.error(err);
                     }
                 });
             },
             error: (err) => {
-                this.agregando.delete(resultado.idExterno);
+                this.agregando.delete(this.clave(resultado.tipoObra, resultado.idExterno));
                 this.mensaje = 'Error al guardar la obra.';
                 console.error(err);
             }
