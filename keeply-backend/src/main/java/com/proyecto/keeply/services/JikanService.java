@@ -36,8 +36,8 @@ public class JikanService {
 
         try {
             // URL con el endpoint específico de anime, limitando a 15 resultados
-            String url = "https://api.jikan.moe/v4/anime?q=" + query + "&limit=15";
-            Map<String, Object> response = restTemplate.getForObject(url, Map.class);
+            String url = "https://api.jikan.moe/v4/anime?q={query}&limit=15";
+            Map<String, Object> response = restTemplate.getForObject(url, Map.class, query);
 
             // Mapea la lista "data" devuelta por la API
             if (response != null && response.containsKey("data")) {
@@ -119,8 +119,8 @@ public class JikanService {
 
         try {
             // URL con el endpoint específico de manga
-            String url = "https://api.jikan.moe/v4/manga?q=" + query + "&limit=15";
-            Map<String, Object> response = restTemplate.getForObject(url, Map.class);
+            String url = "https://api.jikan.moe/v4/manga?q={query}&limit=15";
+            Map<String, Object> response = restTemplate.getForObject(url, Map.class, query);
 
             if (response != null && response.containsKey("data")) {
                 List<Map<String, Object>> items = (List<Map<String, Object>>) response.get("data");

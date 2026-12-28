@@ -44,13 +44,13 @@ public class RawgService {
 
                 try {
                         // Construcción de la URL base con un límite de 15 juegos por página
-                        String url = "https://api.rawg.io/api/games?search=" + query + "&page_size=15";
+                        String url = "https://api.rawg.io/api/games?search={query}&page_size=15";
                         if (apiKey != null && !apiKey.isEmpty()) {
                                 url += "&key=" + apiKey;
                         }
 
                         // Realiza la petición GET
-                        Map<String, Object> response = restTemplate.getForObject(url, Map.class);
+                        Map<String, Object> response = restTemplate.getForObject(url, Map.class, query);
 
                         // Mapea la lista "results" devuelta por la API
                         if (response != null && response.containsKey("results")) {

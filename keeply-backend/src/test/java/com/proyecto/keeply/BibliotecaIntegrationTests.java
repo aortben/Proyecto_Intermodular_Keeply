@@ -3,6 +3,8 @@ package com.proyecto.keeply;
 import com.proyecto.keeply.entities.*;
 import com.proyecto.keeply.repositories.*;
 import com.proyecto.keeply.security.JwtService;
+import com.proyecto.keeply.services.GoogleBooksService;
+import com.proyecto.keeply.services.JikanService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,16 +13,23 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
+
+import java.net.URI;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /**
- * Comprueba que la biblioteca de cada usuario guarda los datos correctos.
+ * Comprueba que la biblioteca guarda la obra correcta, sin duplicados ni valoraciones imposibles,
+ * que una cuenta con datos se puede borrar y que las búsquedas llegan bien escritas a las APIs externas.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -31,6 +40,9 @@ class BibliotecaIntegrationTests {
     @Autowired private MockMvc mvc;
     @Autowired private JwtService jwtService;
     @Autowired private EntityManager em;
+    @Autowired private RestTemplate restTemplate;
+    @Autowired private JikanService jikanService;
+    @Autowired private GoogleBooksService googleBooksService;
     @Autowired private UsuarioRepository usuarios;
     @Autowired private ObraRepository obras;
     @Autowired private ItemUsuarioRepository items;
@@ -121,5 +133,20 @@ class BibliotecaIntegrationTests {
         assertThat(seguimientos.count()).isZero();
         assertThat(items.findAll()).extracting(ItemUsuario::getIdItemUsuario).containsExactly(deLuis.getIdItemUsuario());
         assertThat(obras.existsById(pelicula.getIdObra())).isTrue();
+    }
+
+    @Test
+    void losSimbolosDeLaBusquedaSeCodificanEnLaUrl() {
+        MockRestServiceServer api = MockRestServiceServer.createServer(restTemplate);
+        api.expect(requestTo(URI.create("https://api.jikan.moe/v4/anime?q=Tom%20%26%20Jerry%20%2B%20a%C3%B1o&limit=15")))
+                .andRespond(withSuccess("{\"data\":[]}", MediaType.APPLICATION_JSON));
+        api.expect(requestTo(URI.create(
+                "https://www.googleapis.com/books/v1/volumes?q=A%26B+subject:comics&maxResults=15&langRestrict=es")))
+                .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+
+        jikanService.buscarAnimes("Tom & Jerry + año");
+        googleBooksService.buscarComics("A&B");
+
+        api.verify();
     }
 }

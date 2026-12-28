@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.DefaultUriBuilderFactory;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -57,6 +58,11 @@ public class CorsConfig {
     @Bean
     public RestTemplate restTemplate() {
         ClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        return new RestTemplate(factory);
+        RestTemplate restTemplate = new RestTemplate(factory);
+        // Codifica por completo las variables de la URL: así un "&" o un "+" en la búsqueda no altera la petición
+        DefaultUriBuilderFactory uris = new DefaultUriBuilderFactory();
+        uris.setEncodingMode(DefaultUriBuilderFactory.EncodingMode.TEMPLATE_AND_VALUES);
+        restTemplate.setUriTemplateHandler(uris);
+        return restTemplate;
     }
 }

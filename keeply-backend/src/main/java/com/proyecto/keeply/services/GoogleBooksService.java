@@ -58,7 +58,7 @@ public class GoogleBooksService {
 
         try {
             // Construcción de la URL base con límite de 15 resultados y restricción de idioma a español
-            String url = "https://www.googleapis.com/books/v1/volumes?q=" + query + extra
+            String url = "https://www.googleapis.com/books/v1/volumes?q={query}" + extra
                     + "&maxResults=15&langRestrict=es";
                     
             // Añade la API key si está configurada en las propiedades
@@ -67,7 +67,7 @@ public class GoogleBooksService {
             }
 
             // Realiza la petición GET a Google Books
-            Map<String, Object> response = restTemplate.getForObject(url, Map.class);
+            Map<String, Object> response = restTemplate.getForObject(url, Map.class, query);
 
             // Si hay respuesta y contiene el array "items", procedemos a parsear cada elemento
             if (response != null && response.containsKey("items")) {

@@ -64,8 +64,8 @@ public class TmdbService {
         // Ejecución real contra la API de TMDB
         try {
             // Se utiliza el endpoint de búsqueda de películas, solicitando los datos en español
-            String url = "https://api.themoviedb.org/3/search/movie?api_key=" + apiKey + "&query=" + query + "&language=es-ES";
-            org.springframework.http.ResponseEntity<java.util.Map> response = restTemplate.getForEntity(url, java.util.Map.class);
+            String url = "https://api.themoviedb.org/3/search/movie?api_key=" + apiKey + "&query={query}&language=es-ES";
+            org.springframework.http.ResponseEntity<java.util.Map> response = restTemplate.getForEntity(url, java.util.Map.class, query);
             java.util.Map<String, Object> body = response.getBody();
             
             if (body != null && body.containsKey("results")) {
@@ -132,8 +132,8 @@ public class TmdbService {
         // Llamada real a la API de series
         try {
             // Endpoint específico para buscar shows de TV
-            String url = "https://api.themoviedb.org/3/search/tv?api_key=" + apiKey + "&query=" + query + "&language=es-ES";
-            org.springframework.http.ResponseEntity<java.util.Map> response = restTemplate.getForEntity(url, java.util.Map.class);
+            String url = "https://api.themoviedb.org/3/search/tv?api_key=" + apiKey + "&query={query}&language=es-ES";
+            org.springframework.http.ResponseEntity<java.util.Map> response = restTemplate.getForEntity(url, java.util.Map.class, query);
             java.util.Map<String, Object> body = response.getBody();
             
             if (body != null && body.containsKey("results")) {
