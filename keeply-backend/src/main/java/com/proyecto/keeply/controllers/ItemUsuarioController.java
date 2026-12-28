@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -59,6 +60,7 @@ public class ItemUsuarioController {
         if (itemUsuario.getObra() == null || itemUsuario.getObra().getIdObra() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Falta la obra");
         }
+        exigirValoracionValida(itemUsuario.getValoracionPersonal());
 
         Usuario usuario = usuarioActual.obtener();
         Optional<ItemUsuario> existente =
@@ -84,6 +86,7 @@ public class ItemUsuarioController {
         return itemUsuarioService.findById(id)
                 .map(existente -> {
                     usuarioActual.exigirQueSea(existente.getUsuario().getIdUsuario());
+                    exigirValoracionValida(itemUsuario.getValoracionPersonal());
                     existente.setEstado(itemUsuario.getEstado());
                     existente.setValoracionPersonal(itemUsuario.getValoracionPersonal());
                     return ResponseEntity.ok(itemUsuarioService.save(existente));
@@ -107,5 +110,12 @@ public class ItemUsuarioController {
         return ResponseEntity.noContent().build();
     }
 
+    /** La valoración es opcional, pero si se envía debe estar entre 1 y 10. */
+    private void exigirValoracionValida(BigDecimal valoracion) {
+        if (valoracion != null
+                && (valoracion.compareTo(BigDecimal.ONE) < 0 || valoracion.compareTo(BigDecimal.TEN) > 0)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La valoración debe estar entre 1 y 10");
+        }
+    }
 }
 

@@ -79,6 +79,18 @@ class BibliotecaIntegrationTests {
     }
 
     @Test
+    void laValoracionDebeEstarEntreUnoYDiez() throws Exception {
+        for (String invalida : new String[]{"0", "10.5", "-1"}) {
+            mvc.perform(json(post("/api/items"), item(invalida))).andExpect(status().isBadRequest());
+        }
+        mvc.perform(json(post("/api/items"), item("null"))).andExpect(status().isCreated());
+
+        String url = "/api/items/" + items.findByUsuario(ana).get(0).getIdItemUsuario();
+        mvc.perform(json(put(url), item("11"))).andExpect(status().isBadRequest());
+        mvc.perform(json(put(url), item("10"))).andExpect(status().isOk());
+    }
+
+    @Test
     void unItemSinObraSeRechaza() throws Exception {
         mvc.perform(json(post("/api/items"), "{\"estado\":\"Pendiente\"}")).andExpect(status().isBadRequest());
     }
