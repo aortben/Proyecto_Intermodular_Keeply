@@ -52,7 +52,8 @@
     "ANIME": "Anime",
     "MANGA": "Manga",
     "VIDEOJUEGO": "Videojuegos",
-    "LIBRO": "Libros"
+    "LIBRO": "Libros",
+    "COMIC": "Cómics"
   },
   "ATTACHMENT_TYPES": {
     "IMAGEN": "Imagen",
