@@ -3,6 +3,7 @@ package com.proyecto.keeply;
 import com.proyecto.keeply.entities.*;
 import com.proyecto.keeply.repositories.*;
 import com.proyecto.keeply.security.JwtService;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,16 +30,21 @@ class BibliotecaIntegrationTests {
 
     @Autowired private MockMvc mvc;
     @Autowired private JwtService jwtService;
+    @Autowired private EntityManager em;
     @Autowired private UsuarioRepository usuarios;
     @Autowired private ObraRepository obras;
     @Autowired private ItemUsuarioRepository items;
+    @Autowired private NotaRepository notas;
+    @Autowired private SeguimientoRepository seguimientos;
 
     private Usuario ana;
+    private Usuario luis;
     private Obra pelicula;
 
     @BeforeEach
     void datos() {
         ana = usuarios.save(usuario("ana"));
+        luis = usuarios.save(usuario("luis"));
         pelicula = obras.save(Obra.builder().titulo("Fight Club").tipoObra(TipoObra.PELICULA).idExternoApi("550").build());
     }
 
@@ -93,5 +99,27 @@ class BibliotecaIntegrationTests {
     @Test
     void unItemSinObraSeRechaza() throws Exception {
         mvc.perform(json(post("/api/items"), "{\"estado\":\"Pendiente\"}")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void borrarLaCuentaBorraTambienSusDatosPeroNoLosDeOtros() throws Exception {
+        ItemUsuario deAna = items.save(ItemUsuario.builder().usuario(ana).obra(pelicula).build());
+        ItemUsuario deLuis = items.save(ItemUsuario.builder().usuario(luis).obra(pelicula).build());
+        notas.save(Nota.builder().itemUsuario(deAna).textoNota("hola").build());
+        seguimientos.save(Seguimiento.builder().seguidor(ana).seguido(luis).build());
+        seguimientos.save(Seguimiento.builder().seguidor(luis).seguido(ana).build());
+        // Vacía la memoria de Hibernate para trabajar con lo que hay de verdad en la base de datos
+        em.flush();
+        em.clear();
+
+        mvc.perform(comoAna(delete("/api/usuarios/" + ana.getIdUsuario()))).andExpect(status().isNoContent());
+        em.flush();
+        em.clear();
+
+        assertThat(usuarios.existsById(ana.getIdUsuario())).isFalse();
+        assertThat(notas.count()).isZero();
+        assertThat(seguimientos.count()).isZero();
+        assertThat(items.findAll()).extracting(ItemUsuario::getIdItemUsuario).containsExactly(deLuis.getIdItemUsuario());
+        assertThat(obras.existsById(pelicula.getIdObra())).isTrue();
     }
 }

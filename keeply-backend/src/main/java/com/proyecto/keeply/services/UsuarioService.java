@@ -1,6 +1,8 @@
 package com.proyecto.keeply.services;
 
 import com.proyecto.keeply.entities.Usuario;
+import com.proyecto.keeply.repositories.ItemUsuarioRepository;
+import com.proyecto.keeply.repositories.SeguimientoRepository;
 import com.proyecto.keeply.repositories.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,6 +20,8 @@ import java.util.Optional;
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
+    private final ItemUsuarioRepository itemUsuarioRepository;
+    private final SeguimientoRepository seguimientoRepository;
 
     /**
      * Recupera todos los usuarios registrados en el sistema.
@@ -65,11 +69,17 @@ public class UsuarioService {
     }
 
     /**
-     * Elimina un usuario del sistema basándose en su ID.
+     * Elimina un usuario junto con sus seguimientos y su biblioteca (que arrastra notas y adjuntos).
+     * Las obras se conservan porque pertenecen al catálogo común.
      * @param id ID del usuario a eliminar.
      */
     public void deleteById(Integer id) {
-        usuarioRepository.deleteById(id);
+        usuarioRepository.findById(id).ifPresent(usuario -> {
+            seguimientoRepository.deleteAll(seguimientoRepository.findBySeguidor(usuario));
+            seguimientoRepository.deleteAll(seguimientoRepository.findBySeguido(usuario));
+            itemUsuarioRepository.deleteAll(itemUsuarioRepository.findByUsuario(usuario));
+            usuarioRepository.delete(usuario);
+        });
     }
 
     /**
