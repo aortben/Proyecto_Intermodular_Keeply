@@ -43,6 +43,12 @@
     "SEARCHING": "Buscando...",
     "ADD_TO_LIBRARY": "Añadir a biblioteca",
     "ADDING": "Añadiendo...",
+    "NO_RESULTS": "No se encontraron resultados.",
+    "SEARCH_ERROR": "Error al buscar. Inténtalo de nuevo.",
+    "LOGIN_REQUIRED": "Debes iniciar sesión para añadir obras a tu biblioteca.",
+    "ADDED": "\"{{titulo}}\" añadido a tu biblioteca.",
+    "LINK_ERROR": "Error al añadir la obra a tu biblioteca.",
+    "SAVE_ERROR": "Error al guardar la obra.",
     "ALREADY_IN_LIBRARY": "Ya en tu biblioteca",
     "NO_IMAGE": "Sin imagen"
   },

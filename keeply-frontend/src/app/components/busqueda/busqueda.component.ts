@@ -29,7 +29,9 @@ export class BusquedaComponent implements OnInit {
     tipoSeleccionado: TipoObra = 'PELICULA';
     resultados: ResultadoBusqueda[] = [];
     cargando = false;
+    // Clave de traducción del mensaje y título que se inserta en él
     mensaje = '';
+    tituloMensaje = '';
 
     // Claves (ver clave()) de las obras que el usuario ya tiene en su biblioteca
     obrasEnBiblioteca = new Set<string>();
@@ -78,12 +80,12 @@ export class BusquedaComponent implements OnInit {
                 this.resultados = res;
                 this.cargando = false;
                 if (res.length === 0) {
-                    this.mensaje = 'No se encontraron resultados.';
+                    this.mensaje = 'SEARCH.NO_RESULTS';
                 }
             },
             error: (err) => {
                 this.cargando = false;
-                this.mensaje = 'Error al buscar. Inténtalo de nuevo.';
+                this.mensaje = 'SEARCH.SEARCH_ERROR';
                 console.error(err);
             }
         });
@@ -107,7 +109,7 @@ export class BusquedaComponent implements OnInit {
     agregarABiblioteca(resultado: ResultadoBusqueda): void {
         const usuarioId = this.authService.getUserId();
         if (!usuarioId) {
-            this.mensaje = 'Debes iniciar sesión para añadir obras a tu biblioteca.';
+            this.mensaje = 'SEARCH.LOGIN_REQUIRED';
             return;
         }
 
@@ -154,18 +156,19 @@ export class BusquedaComponent implements OnInit {
                     next: () => {
                         this.obrasEnBiblioteca.add(this.clave(resultado.tipoObra, resultado.idExterno));
                         this.agregando.delete(this.clave(resultado.tipoObra, resultado.idExterno));
-                        this.mensaje = `"${resultado.titulo}" añadido a tu biblioteca.`;
+                        this.mensaje = 'SEARCH.ADDED';
+                        this.tituloMensaje = resultado.titulo;
                     },
                     error: (err) => {
                         this.agregando.delete(this.clave(resultado.tipoObra, resultado.idExterno));
-                        this.mensaje = 'Error al vincular la obra al usuario.';
+                        this.mensaje = 'SEARCH.LINK_ERROR';
                         console.error(err);
                     }
                 });
             },
             error: (err) => {
                 this.agregando.delete(this.clave(resultado.tipoObra, resultado.idExterno));
-                this.mensaje = 'Error al guardar la obra.';
+                this.mensaje = 'SEARCH.SAVE_ERROR';
                 console.error(err);
             }
         });

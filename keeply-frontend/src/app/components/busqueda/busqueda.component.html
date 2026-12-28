@@ -17,7 +17,7 @@
             </button>
         </div>
 
-        <p class="mensaje" *ngIf="mensaje">{{ mensaje }}</p>
+        <p class="mensaje" *ngIf="mensaje">{{ mensaje | translate:{ titulo: tituloMensaje } }}</p>
 
         <div class="resultados-grid">
             <div class="resultado-card" *ngFor="let resultado of resultados">

@@ -43,6 +43,12 @@
     "SEARCHING": "Searching...",
     "ADD_TO_LIBRARY": "Add to library",
     "ADDING": "Adding...",
+    "NO_RESULTS": "No results found.",
+    "SEARCH_ERROR": "Search failed. Please try again.",
+    "LOGIN_REQUIRED": "You must log in to add works to your library.",
+    "ADDED": "\"{{titulo}}\" added to your library.",
+    "LINK_ERROR": "Could not add the work to your library.",
+    "SAVE_ERROR": "Could not save the work.",
     "ALREADY_IN_LIBRARY": "Already in your library",
     "NO_IMAGE": "No image"
   },
