@@ -1,6 +1,7 @@
 package com.proyecto.keeply.controllers;
 
 import com.proyecto.keeply.entities.Seguimiento;
+import com.proyecto.keeply.security.UsuarioActual;
 import com.proyecto.keeply.services.SeguimientoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -8,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Controlador REST encargado del sistema social de "Followers".
@@ -19,15 +21,7 @@ import java.util.List;
 public class SeguimientoController {
 
     private final SeguimientoService seguimientoService;
-
-    /**
-     * Obtiene el listado global de relaciones de seguimiento de la plataforma.
-     * @return 200 OK con la lista general.
-     */
-    @GetMapping
-    public ResponseEntity<List<Seguimiento>> getAllSeguimientos() {
-        return ResponseEntity.ok(seguimientoService.findAll());
-    }
+    private final UsuarioActual usuarioActual;
 
     /**
      * Busca un registro de seguimiento concreto por su identificador.
@@ -68,6 +62,9 @@ public class SeguimientoController {
      */
     @PostMapping
     public ResponseEntity<?> createSeguimiento(@RequestBody Seguimiento seguimiento) {
+        // El seguidor es siempre quien hace la petición, venga lo que venga en el JSON
+        seguimiento.setIdSeguimiento(null);
+        seguimiento.setSeguidor(usuarioActual.obtener());
         try {
             Seguimiento saved = seguimientoService.save(seguimiento);
             return ResponseEntity.status(HttpStatus.CREATED).body(saved);
@@ -84,9 +81,11 @@ public class SeguimientoController {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteSeguimiento(@PathVariable Integer id) {
-        if (!seguimientoService.existsById(id)) {
+        Optional<Seguimiento> existente = seguimientoService.findById(id);
+        if (existente.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
+        usuarioActual.exigirQueSea(existente.get().getSeguidor().getIdUsuario());
         seguimientoService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

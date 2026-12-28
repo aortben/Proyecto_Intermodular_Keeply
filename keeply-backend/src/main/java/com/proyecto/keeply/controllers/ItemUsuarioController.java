@@ -1,6 +1,7 @@
 package com.proyecto.keeply.controllers;
 
 import com.proyecto.keeply.entities.ItemUsuario;
+import com.proyecto.keeply.security.UsuarioActual;
 import com.proyecto.keeply.services.ItemUsuarioService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -8,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Controlador REST que expone las operaciones de la Biblioteca Personal ("ItemUsuario").
@@ -20,15 +22,7 @@ import java.util.List;
 public class ItemUsuarioController {
 
     private final ItemUsuarioService itemUsuarioService;
-
-    /**
-     * Obtiene absolutamente todos los ítems de todos los usuarios en la plataforma.
-     * @return 200 OK con la lista completa.
-     */
-    @GetMapping
-    public ResponseEntity<List<ItemUsuario>> getAllItems() {
-        return ResponseEntity.ok(itemUsuarioService.findAll());
-    }
+    private final UsuarioActual usuarioActual;
 
     /**
      * Obtiene un registro individual de biblioteca basado en su ID único.
@@ -54,29 +48,34 @@ public class ItemUsuarioController {
     }
 
     /**
-     * Registra un nuevo elemento en la biblioteca de alguien.
-     * @param itemUsuario Objeto JSON representando el ítem (incluye relación a la obra maestra y al usuario).
+     * Registra un nuevo elemento en la biblioteca del usuario autenticado.
+     * @param itemUsuario Objeto JSON representando el ítem (incluye la relación a la obra).
      * @return 201 Created confirmando el éxito.
      */
     @PostMapping
     public ResponseEntity<ItemUsuario> createItem(@RequestBody ItemUsuario itemUsuario) {
+        itemUsuario.setIdItemUsuario(null);
+        itemUsuario.setUsuario(usuarioActual.obtener());
         ItemUsuario saved = itemUsuarioService.save(itemUsuario);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     /**
-     * Actualiza el estado, progreso, o valoración de un ítem existente (ej. pasar de "Plan to Watch" a "Completed").
+     * Actualiza el estado y la valoración de un ítem existente (ej. pasar de "Plan to Watch" a "Completed").
      * @param id El identificador del registro en biblioteca.
      * @param itemUsuario Los nuevos datos enviados por el frontend.
      * @return 200 OK con el ítem modificado, o 404 si no existe.
      */
     @PutMapping("/{id}")
     public ResponseEntity<ItemUsuario> updateItem(@PathVariable Integer id, @RequestBody ItemUsuario itemUsuario) {
-        if (!itemUsuarioService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        itemUsuario.setIdItemUsuario(id);
-        return ResponseEntity.ok(itemUsuarioService.save(itemUsuario));
+        return itemUsuarioService.findById(id)
+                .map(existente -> {
+                    usuarioActual.exigirQueSea(existente.getUsuario().getIdUsuario());
+                    existente.setEstado(itemUsuario.getEstado());
+                    existente.setValoracionPersonal(itemUsuario.getValoracionPersonal());
+                    return ResponseEntity.ok(itemUsuarioService.save(existente));
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 
     /**
@@ -86,9 +85,11 @@ public class ItemUsuarioController {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteItem(@PathVariable Integer id) {
-        if (!itemUsuarioService.existsById(id)) {
+        Optional<ItemUsuario> existente = itemUsuarioService.findById(id);
+        if (existente.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
+        usuarioActual.exigirQueSea(existente.get().getUsuario().getIdUsuario());
         itemUsuarioService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

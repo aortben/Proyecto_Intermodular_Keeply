@@ -91,7 +91,10 @@ public class FileValidationConfig {
         }
 
         String contentType = file.getContentType();
-        if (contentType == null || !ALLOWED_IMAGE_TYPES.contains(contentType)) {
+        String filename = file.getOriginalFilename();
+        boolean extensionValida = filename != null
+                && filename.toLowerCase().matches(".*\\.(jpe?g|png|webp|gif)");
+        if (contentType == null || !ALLOWED_IMAGE_TYPES.contains(contentType) || !extensionValida) {
             return "Solo se permiten imágenes (JPEG, PNG, WebP, GIF)";
         }
 

@@ -1,5 +1,6 @@
 package com.proyecto.keeply.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import lombok.*;
@@ -28,11 +29,14 @@ public class Usuario {
     private String nombreUsuario;
 
     // Correo electrónico para notificaciones y login
+    // No se incluye en las respuestas: el propio usuario lo recibe en AuthResponseDTO
+    @JsonIgnore
     @Email
     @Column(nullable = false, unique = true, length = 100)
     private String email;
 
     // Hash de la contraseña (BCrypt). Será nulo o tendrá un valor ficticio si el registro fue vía Google
+    @JsonIgnore
     @Column
     private String contrasenaHash;
 

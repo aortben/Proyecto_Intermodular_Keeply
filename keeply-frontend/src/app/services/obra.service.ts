@@ -28,12 +28,4 @@ export class ObraService {
     create(obra: Obra): Observable<Obra> {
         return this.http.post<Obra>(this.apiUrl, obra);
     }
-
-    update(id: number, obra: Obra): Observable<Obra> {
-        return this.http.put<Obra>(`${this.apiUrl}/${id}`, obra);
-    }
-
-    delete(id: number): Observable<void> {
-        return this.http.delete<void>(`${this.apiUrl}/${id}`);
-    }
 }

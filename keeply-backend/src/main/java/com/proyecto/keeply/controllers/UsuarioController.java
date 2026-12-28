@@ -1,19 +1,18 @@
 package com.proyecto.keeply.controllers;
 
 import com.proyecto.keeply.entities.Usuario;
+import com.proyecto.keeply.security.UsuarioActual;
 import com.proyecto.keeply.services.UsuarioService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
 
 /**
  * Controlador REST encargado de la gestión de las cuentas de Usuario.
- * Permite realizar operaciones CRUD completas y actualizaciones parciales 
- * como cambios de avatar o personalización de banners.
+ * Permite consultar perfiles públicos y que cada usuario modifique o borre su propia cuenta.
+ * El alta de usuarios se hace en AuthController.
  */
 @RestController
 @RequestMapping("/api/usuarios")
@@ -21,15 +20,7 @@ import java.util.Map;
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
-
-    /**
-     * Lista a todos los usuarios del sistema.
-     * @return 200 OK con la lista completa.
-     */
-    @GetMapping
-    public ResponseEntity<List<Usuario>> getAllUsuarios() {
-        return ResponseEntity.ok(usuarioService.findAll());
-    }
+    private final UsuarioActual usuarioActual;
 
     /**
      * Obtiene el perfil de un usuario específico mediante su ID numérico.
@@ -56,32 +47,6 @@ public class UsuarioController {
     }
 
     /**
-     * Crea un usuario manualmente desde el panel de administración o durante un registro.
-     * (NOTA: El flujo estándar de registro público usa AuthController).
-     * @param usuario Datos del usuario a insertar.
-     */
-    @PostMapping
-    public ResponseEntity<Usuario> createUsuario(@RequestBody Usuario usuario) {
-        Usuario saved = usuarioService.save(usuario);
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
-    }
-
-    /**
-     * Actualiza la entidad completa de un usuario.
-     * @param id El ID del usuario.
-     * @param usuario Los nuevos datos.
-     * @return 200 OK con el usuario modificado.
-     */
-    @PutMapping("/{id}")
-    public ResponseEntity<Usuario> updateUsuario(@PathVariable Integer id, @RequestBody Usuario usuario) {
-        if (!usuarioService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        usuario.setIdUsuario(id);
-        return ResponseEntity.ok(usuarioService.save(usuario));
-    }
-
-    /**
      * Actualiza exclusivamente la URL del avatar del usuario.
      * Usado por el componente Navbar en frontend para cambiar la foto rápidamente.
      * 
@@ -91,6 +56,7 @@ public class UsuarioController {
      */
     @PutMapping("/{id}/avatar")
     public ResponseEntity<?> updateAvatar(@PathVariable Integer id, @RequestBody Map<String, String> body) {
+        usuarioActual.exigirQueSea(id);
         return usuarioService.findById(id)
                 .map(usuario -> {
                     // Sustituye el avatar antiguo por el nuevo que envía el cliente
@@ -111,6 +77,7 @@ public class UsuarioController {
      */
     @PutMapping("/{id}/banners")
     public ResponseEntity<?> updateBanners(@PathVariable Integer id, @RequestBody Map<String, String> body) {
+        usuarioActual.exigirQueSea(id);
         return usuarioService.findById(id)
                 .map(usuario -> {
                     // Guarda la preferencia estética del usuario
@@ -127,6 +94,7 @@ public class UsuarioController {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUsuario(@PathVariable Integer id) {
+        usuarioActual.exigirQueSea(id);
         if (!usuarioService.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
