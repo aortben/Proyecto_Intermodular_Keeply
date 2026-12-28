@@ -16,4 +16,7 @@ public interface ItemUsuarioRepository extends JpaRepository<ItemUsuario, Intege
      * Es equivalente a hacer un "SELECT * FROM Item_Usuario WHERE id_usuario = X".
      */
     List<ItemUsuario> findByUsuario(Usuario usuario);
+
+    /** Busca la entrada de una obra concreta en la biblioteca de un usuario. */
+    java.util.Optional<ItemUsuario> findFirstByUsuarioAndObra_IdObra(Usuario usuario, Integer idObra);
 }

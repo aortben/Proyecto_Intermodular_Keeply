@@ -51,6 +51,13 @@ public class ItemUsuarioService {
     }
 
     /**
+     * Busca una obra dentro de la biblioteca de un usuario, para no guardarla dos veces.
+     */
+    public Optional<ItemUsuario> findByUsuarioYObra(Usuario usuario, Integer idObra) {
+        return itemUsuarioRepository.findFirstByUsuarioAndObra_IdObra(usuario, idObra);
+    }
+
+    /**
      * Añade o actualiza un ítem en la biblioteca de un usuario.
      * @param itemUsuario La entidad a persistir.
      * @return El ítem guardado.

@@ -1,12 +1,14 @@
 package com.proyecto.keeply.controllers;
 
 import com.proyecto.keeply.entities.ItemUsuario;
+import com.proyecto.keeply.entities.Usuario;
 import com.proyecto.keeply.security.UsuarioActual;
 import com.proyecto.keeply.services.ItemUsuarioService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -50,12 +52,23 @@ public class ItemUsuarioController {
     /**
      * Registra un nuevo elemento en la biblioteca del usuario autenticado.
      * @param itemUsuario Objeto JSON representando el ítem (incluye la relación a la obra).
-     * @return 201 Created confirmando el éxito.
+     * @return 201 Created con el nuevo ítem, o 200 OK con el existente si la obra ya estaba guardada.
      */
     @PostMapping
     public ResponseEntity<ItemUsuario> createItem(@RequestBody ItemUsuario itemUsuario) {
+        if (itemUsuario.getObra() == null || itemUsuario.getObra().getIdObra() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Falta la obra");
+        }
+
+        Usuario usuario = usuarioActual.obtener();
+        Optional<ItemUsuario> existente =
+                itemUsuarioService.findByUsuarioYObra(usuario, itemUsuario.getObra().getIdObra());
+        if (existente.isPresent()) {
+            return ResponseEntity.ok(existente.get());
+        }
+
         itemUsuario.setIdItemUsuario(null);
-        itemUsuario.setUsuario(usuarioActual.obtener());
+        itemUsuario.setUsuario(usuario);
         ItemUsuario saved = itemUsuarioService.save(itemUsuario);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
@@ -93,5 +106,6 @@ public class ItemUsuarioController {
         itemUsuarioService.deleteById(id);
         return ResponseEntity.noContent().build();
     }
+
 }
 

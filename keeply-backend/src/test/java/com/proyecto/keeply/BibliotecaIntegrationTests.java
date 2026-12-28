@@ -70,4 +70,16 @@ class BibliotecaIntegrationTests {
         mvc.perform(json(post("/api/obras"), "{\"titulo\":\"Fight Club\",\"tipoObra\":\"PELICULA\",\"idExternoApi\":\"550\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.idObra").value(pelicula.getIdObra()));
     }
+
+    @Test
+    void unaObraNoSeGuardaDosVecesEnLaMismaBiblioteca() throws Exception {
+        mvc.perform(json(post("/api/items"), item("8"))).andExpect(status().isCreated());
+        mvc.perform(json(post("/api/items"), item("8"))).andExpect(status().isOk());
+        assertThat(items.findByUsuario(ana)).hasSize(1);
+    }
+
+    @Test
+    void unItemSinObraSeRechaza() throws Exception {
+        mvc.perform(json(post("/api/items"), "{\"estado\":\"Pendiente\"}")).andExpect(status().isBadRequest());
+    }
 }
