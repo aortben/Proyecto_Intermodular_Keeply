@@ -121,10 +121,31 @@ export class AuthService {
     }
 
     /**
-     * Recupera el objeto del usuario almacenado en el navegador (localStorage).
+     * Recupera el usuario almacenado en el navegador (localStorage).
+     * Si su token ha caducado, borra la sesión y devuelve null para que vuelva a identificarse.
      */
     getStoredUser(): AuthResponse | null {
         const stored = localStorage.getItem('keeply_user');
-        return stored ? JSON.parse(stored) : null;
+        if (!stored) return null;
+
+        const user: AuthResponse = JSON.parse(stored);
+        if (this.tokenCaducado(user.token)) {
+            localStorage.removeItem('keeply_user');
+            return null;
+        }
+        return user;
+    }
+
+    /**
+     * Lee la fecha de caducidad (exp, en segundos) del contenido del JWT.
+     * Es solo para la interfaz: quien valida de verdad el token es el backend.
+     */
+    private tokenCaducado(token: string): boolean {
+        try {
+            const contenido = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+            return JSON.parse(atob(contenido)).exp * 1000 <= Date.now();
+        } catch {
+            return true;
+        }
     }
 }
